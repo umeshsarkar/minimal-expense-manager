@@ -1,0 +1,70 @@
+# Dependabot version updates.
+# Patch/minor PRs are auto-merged once CI passes; major PRs wait for review
+# (see .github/workflows/dependabot-automerge.yml).
+#
+# A package goes into the FIRST group whose patterns match, so the specific
+# framework groups come before the catch-all groups.
+version: 2
+
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+    open-pull-requests-limit: 10
+    labels:
+      - dependencies
+    commit-message:
+      prefix: 'chore(deps)'
+      prefix-development: 'chore(deps-dev)'
+      include: scope
+    ignore:
+      # Angular's compiler only supports a narrow TypeScript range (~6.0 for
+      # Angular 22). TypeScript moves together with Angular majors via `ng update`.
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
+    groups:
+      # Angular packages must always be on the same version.
+      angular:
+        patterns: ['@angular/*', '@angular-devkit/*', '@schematics/*', 'angular-eslint', '@angular-eslint/*', 'zone.js']
+        update-types: [minor, patch]
+      angular-major:
+        patterns: ['@angular/*', '@angular-devkit/*', '@schematics/*', 'angular-eslint', '@angular-eslint/*', 'zone.js']
+        update-types: [major]
+      ionic:
+        patterns: ['@ionic/*', 'ionicons']
+        update-types: [minor, patch]
+      ionic-major:
+        patterns: ['@ionic/*', 'ionicons']
+        update-types: [major]
+      capacitor:
+        patterns: ['@capacitor/*']
+        update-types: [minor, patch]
+      capacitor-major:
+        patterns: ['@capacitor/*']
+        update-types: [major]
+      # Everything else: build/test/lint tooling, then runtime libraries.
+      dev-tools:
+        dependency-type: development
+        update-types: [minor, patch]
+      runtime:
+        dependency-type: production
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+    labels:
+      - dependencies
+      - github-actions
+    commit-message:
+      prefix: 'ci'
+    groups:
+      actions:
+        patterns: ['*']
+        update-types: [minor, patch]

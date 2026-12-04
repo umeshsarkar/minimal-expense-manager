@@ -1,0 +1,67 @@
+name: Dependabot auto-merge
+
+# Patch and minor updates: approve and turn on GitHub auto-merge, so the PR
+# merges by itself once the required checks (lint, tests, build) pass.
+# Major updates: label and comment, and leave the PR for a human.
+#
+# Repo settings this relies on:
+#   - Settings > General > "Allow auto-merge"
+#   - main ruleset: "checks" as a required status check (auto-merge waits for it)
+#   - Settings > Actions > General > "Allow GitHub Actions to create and approve
+#     pull requests" (only needed if main requires an approving review)
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write # create the "needs-review" label if it doesn't exist yet
+
+jobs:
+  dependabot:
+    runs-on: ubuntu-latest
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+
+    steps:
+      - name: Read Dependabot metadata
+        id: metadata
+        uses: dependabot/fetch-metadata@v3
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Approve patch/minor update
+        if: steps.metadata.outputs.update-type != 'version-update:semver-major'
+        # Only matters when main requires a review; don't fail the job if the
+        # repo doesn't let Actions approve PRs.
+        continue-on-error: true
+        run: gh pr review --approve "$PR_URL"
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Enable auto-merge for patch/minor update
+        if: steps.metadata.outputs.update-type != 'version-update:semver-major'
+        run: gh pr merge --auto --merge "$PR_URL"
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Flag major update for review
+        if: steps.metadata.outputs.update-type == 'version-update:semver-major' && github.event.action == 'opened'
+        run: |
+          gh label create needs-review --repo "$GITHUB_REPOSITORY" --color D93F0B \
+            --description "Major dependency update: review before merging" --force
+          gh pr edit "$PR_URL" --add-label "needs-review"
+          gh pr comment "$PR_URL" --body "$BODY"
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BODY: |
+            **Major update: not auto-merged.** Please review before merging:
+            - Read the release notes / breaking changes of: `${{ steps.metadata.outputs.dependency-names }}`.
+            - For **Angular**, don't merge this PR. Close it and run
+              `npx ng update @angular/core @angular/cli angular-eslint` locally instead;
+              `ng update` also runs the code migrations a version bump alone can't do.
+            - For **Capacitor**, run `npx cap migrate` so the Android project is updated too.
