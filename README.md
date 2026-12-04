@@ -67,6 +67,14 @@ npm run build     # production build into www/
 npx cap sync android   # copy the build into the Android project
 ```
 
+## Dependency updates
+
+[Dependabot](.github/dependabot.yml) checks for new npm packages and GitHub Actions every Monday:
+
+- **Patch and minor updates** are grouped (Angular, Ionic, Capacitor, dev tools, other libraries) and **merge automatically** once lint, tests and build pass ([auto-merge workflow](.github/workflows/dependabot-automerge.yml)).
+- **Major updates** get a `needs-review` label and a comment, and wait for you. For Angular, close the PR and run `npx ng update @angular/core @angular/cli angular-eslint` instead, because `ng update` also migrates the code. For Capacitor, run `npx cap migrate`.
+- TypeScript only gets patch updates; it moves with Angular majors.
+
 ## Updating the screenshots
 
 The images in [`docs/screenshots/`](docs/screenshots) are captured by [`scripts/screenshots.mjs`](scripts/screenshots.mjs). The script uses Playwright to open the production build on a Pixel 7-sized screen, in light and dark mode, with fixed demo data and a frozen clock, so the images only change when the UI does.
