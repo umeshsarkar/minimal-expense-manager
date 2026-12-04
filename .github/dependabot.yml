@@ -17,8 +17,9 @@ updates:
     labels:
       - dependencies
     commit-message:
-      prefix: 'chore(deps)'
-      prefix-development: 'chore(deps-dev)'
+      # With include: scope Dependabot appends "(deps)" / "(deps-dev)" itself.
+      prefix: 'chore'
+      prefix-development: 'chore'
       include: scope
     ignore:
       # Angular's compiler only supports a narrow TypeScript range (~6.0 for

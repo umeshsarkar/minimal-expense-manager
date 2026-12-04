@@ -67,6 +67,24 @@ npm run build     # production build into www/
 npx cap sync android   # copy the build into the Android project
 ```
 
+## Releasing
+
+Merging to `main` never publishes a release. Dependabot and screenshot merges included. A release (APK + GitHub Release) is built **only when you push a version tag**:
+
+```bash
+git checkout main && git pull
+git tag -a v1.2.0 -m "v1.2.0"
+git push origin v1.2.0
+```
+
+The [release job](.github/workflows/main.yml) then:
+
+1. Checks the tag looks like `vMAJOR.MINOR.PATCH` and points at a commit on `main`.
+2. Runs lint, tests and build, then builds the APK with that version (`versionName` 1.2.0, `versionCode` 10200, so Android sees each release as newer).
+3. Publishes a GitHub Release `v1.2.0` with `minimal-expense-manager-1.2.0.apk` and release notes generated from the merged PRs.
+
+Use [semantic versioning](https://semver.org): patch for fixes, minor for new features, major for breaking changes. Minor and patch must stay below 100.
+
 ## Dependency updates
 
 [Dependabot](.github/dependabot.yml) checks for new npm packages and GitHub Actions every Monday:
