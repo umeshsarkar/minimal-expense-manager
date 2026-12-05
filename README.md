@@ -85,6 +85,29 @@ The [release job](.github/workflows/main.yml) then:
 
 Use [semantic versioning](https://semver.org): patch for fixes, minor for new features, major for breaking changes. Minor and patch must stay below 100.
 
+### One-time setup: the signing key
+
+Android only installs **signed** APKs, so the release job signs every APK with your release key. A release fails with a clear error if the key isn't configured.
+
+1. Create the key on your computer (run this **outside** the repository folder, and choose a strong password; use the same one for the key when asked):
+
+   ```bash
+   keytool -genkeypair -v -keystore minimal-expense-manager-release.keystore \
+     -alias release -keyalg RSA -keysize 4096 -validity 10000
+   ```
+
+2. Copy it as text: `base64 -i minimal-expense-manager-release.keystore | pbcopy` (macOS).
+3. In GitHub, **Settings → Secrets and variables → Actions → New repository secret**, add:
+
+   | Secret | Value |
+   |---|---|
+   | `ANDROID_KEYSTORE_BASE64` | the copied text from step 2 |
+   | `ANDROID_KEYSTORE_PASSWORD` | the keystore password |
+   | `ANDROID_KEY_ALIAS` | `release` |
+   | `ANDROID_KEY_PASSWORD` | the key password (same as the keystore password) |
+
+> **Back up the keystore file and its password somewhere safe** (e.g. a password manager). Android only accepts an update if it is signed with the **same** key as the installed app. If the key is lost, users have to uninstall the app (losing its data) to install a new version.
+
 ## Dependency updates
 
 [Dependabot](.github/dependabot.yml) checks for new npm packages and GitHub Actions every Monday:
