@@ -38,18 +38,18 @@
     "zone.js": "^0.16.3"
   },
   "devDependencies": {
-    "@angular/build": "^22.3.0",
-    "@angular/cli": "^22.3.0",
-    "@angular/compiler-cli": "^22.3.2",
-    "@angular/language-service": "^22.3.2",
+    "@angular/build": "^22.3.1",
+    "@angular/cli": "^22.3.1",
+    "@angular/compiler-cli": "^22.3.3",
+    "@angular/language-service": "^22.3.3",
     "@capacitor/cli": "^8.6.3",
     "@ionic/angular-toolkit": "^13.0.0",
     "angular-eslint": "^22.8.0",
     "eslint": "^10.16.0",
-    "jsdom": "^31.0.1",
-    "playwright": "^1.65.2",
+    "jsdom": "^31.2.0",
+    "playwright": "^1.66.0",
     "typescript": "~6.0.3",
-    "typescript-eslint": "^8.74.0",
+    "typescript-eslint": "^8.75.0",
     "vitest": "^5.0.0"
   },
   "description": "An Ionic project"
