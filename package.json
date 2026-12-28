@@ -10,7 +10,8 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "lint": "ng lint",
-    "screenshots": "node scripts/screenshots.mjs"
+    "screenshots": "node scripts/screenshots.mjs",
+    "e2e": "playwright test"
   },
   "private": true,
   "dependencies": {
@@ -44,6 +45,7 @@
     "@angular/language-service": "^22.3.4",
     "@capacitor/cli": "^9.2.1",
     "@ionic/angular-toolkit": "^13.0.0",
+    "@playwright/test": "^1.66.1",
     "angular-eslint": "^22.9.0",
     "eslint": "^10.17.0",
     "jsdom": "^31.3.0",

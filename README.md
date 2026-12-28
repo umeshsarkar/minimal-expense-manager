@@ -64,8 +64,28 @@ npm start         # dev server at http://localhost:4200
 npm run lint      # ESLint
 npm test          # unit tests (Vitest)
 npm run build     # production build into www/
+npm run e2e       # end-to-end tests against the build (run `npm run build` first)
 npx cap sync android   # copy the build into the Android project
 ```
+
+### Tests
+
+There are two kinds of automated tests. Both run on every pull request and push to `main`, and a release is only built when they pass.
+
+- **Unit tests** (`src/**/*.spec.ts`, `npm test`) check single pieces of code: sorting, filtering, totals, the storage service, each screen's logic.
+- **End-to-end tests** ([`e2e/`](e2e), `npm run e2e`) use the real app like a person would, in a phone-sized browser: adding an expense (and refusing invalid ones), picking a date, managing categories, the expense list with month groups and totals, sort, search and category filter, editing, deleting, and checking that everything is still there after the app is reopened. Every test starts with an empty app on a fixed date (15 January 2026), so results don't depend on the day you run them.
+
+The first time, download the test browser with `npx playwright install chromium`. Useful options:
+
+```bash
+npm run build && npm run e2e         # run all end-to-end tests
+npx playwright test --ui             # watch the tests click through the app, step by step
+npx playwright test e2e/categories.spec.ts   # run one file
+```
+
+When an end-to-end test fails in CI, open the failed run and download the **e2e-report** artifact. It has a screenshot and a step-by-step trace of the failure (open the trace at [trace.playwright.dev](https://trace.playwright.dev)).
+
+The tests don't cover what only exists on a phone: installing the APK, the Android back button, the keyboard, and how the screen looks around the status and navigation bars. Check those by hand after a release.
 
 ## Releasing
 
