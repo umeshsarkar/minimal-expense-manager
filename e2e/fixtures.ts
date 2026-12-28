@@ -29,7 +29,9 @@ export const SAMPLE_EXPENSES: Expense[] = [
 export async function startApp(page: Page, options: { expenses?: Expense[]; path?: string } = {}) {
   await page.clock.setFixedTime(TODAY);
   await page.addInitScript(expenses => {
-    (window as unknown as { Ionic: unknown }).Ionic = { config: { animated: false } };
+    // No animations, and no scroll assist: on focus it briefly clones the input
+    // (to scroll it above a phone keyboard), so a field could match twice.
+    (window as unknown as { Ionic: unknown }).Ionic = { config: { animated: false, scrollAssist: false } };
     if (expenses && !sessionStorage.getItem('e2e-seeded')) {
       localStorage.setItem('expenses', JSON.stringify(expenses));
       sessionStorage.setItem('e2e-seeded', 'yes');
