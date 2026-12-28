@@ -38,6 +38,22 @@ jobs:
       - name: Build app
         run: npm run build
 
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: End-to-end tests
+        run: npm run e2e
+
+      - name: Upload end-to-end test report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
+
   screenshots:
     needs: checks
     # Tag pushes are releases; screenshots follow main instead.

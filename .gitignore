@@ -72,3 +72,8 @@ Thumbs.db
 # Android signing keys: never commit (stored in GitHub Secrets)
 *.keystore
 *.jks
+
+# Playwright end-to-end test output
+/test-results
+/playwright-report
+/blob-report
