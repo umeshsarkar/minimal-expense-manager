@@ -85,6 +85,17 @@ npx playwright test e2e/categories.spec.ts   # run one file
 
 When an end-to-end test fails in CI, open the failed run and download the **e2e-report** artifact. It has a screenshot and a step-by-step trace of the failure (open the trace at [trace.playwright.dev](https://trace.playwright.dev)).
 
+#### Checks on your computer (Git hooks)
+
+So that broken code doesn't leave your computer, Git runs the checks for you. `npm ci` / `npm install` turns this on (it points Git at [`.githooks/`](.githooks)):
+
+| When | What runs | Time |
+|---|---|---|
+| `git commit` | lint, unit tests | ~40 s |
+| `git push` (a branch) | production build, end-to-end tests | ~60 s |
+
+If a check fails, the commit or push is stopped and the error is shown. Fix it and try again. To skip the checks once (e.g. a work-in-progress commit), add `--no-verify`. Pushing only a tag skips the checks, because the tagged commit was already tested. CI runs all checks again on GitHub either way.
+
 The tests don't cover what only exists on a phone: installing the APK, the Android back button, the keyboard, and how the screen looks around the status and navigation bars. Check those by hand after a release.
 
 ## Releasing
